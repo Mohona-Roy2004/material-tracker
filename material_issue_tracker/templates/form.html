@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>NTPC | Material Issue Form</title>
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f5f7fa;
+            font-family: "Times New Roman", Times, serif;
+        }
+        .container {
+            max-width: 600px;
+            margin-top: 50px;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+        }
+        .logo {
+            display: block;
+            margin: 0 auto 20px;
+            max-width: 120px;
+        }
+        .form-title {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #0b5394;
+        }
+        .btn-primary {
+            width: 100%;
+            font-family: "Times New Roman", Times, serif;
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #888;
+            font-family: "Times New Roman", Times, serif;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ✅ NTPC LOGO -->
+        <img src="{{ url_for('static', filename='ntpc_logo.png') }}" alt="NTPC Logo" class="logo">
+
+        <h2 class="form-title">Material Issue Form</h2>
+
+        <form action="/submit" method="post">
+            <!-- ✅ System auto-filled issue date -->
+            <div class="mb-3">
+                <label class="form-label">Issue Date</label>
+                <input type="date" name="issue_date" class="form-control" id="issueDate" readonly>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Material Description</label>
+                <input type="text" name="material_description" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Quantity</label>
+                <input type="number" name="quantity" step="any" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Unit</label>
+                <input type="text" name="unit" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Issuer Name</label>
+                <input type="text" name="issuer_name" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Issuer Department</label>
+                <input type="text" name="issuer_department" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Receiver Name</label>
+                <input type="text" name="receiver_name" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Receiver Department</label>
+                <input type="text" name="receiver_department" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Location</label>
+                <input type="text" name="location" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Return Date</label>
+                <input type="date" name="return_date" class="form-control">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Remarks</label>
+                <input type="text" name="remarks" class="form-control">
+            </div>
+
+            <button type="submit" class="btn btn-primary">Submit Request</button>
+        </form>
+    </div>
+
+    <footer>
+        &copy; 2025 NTPC Limited. All rights reserved.
+    </footer>
+
+    <!-- ✅ Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- ✅ Auto-fill current date -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const issueDateInput = document.getElementById("issueDate");
+            const today = new Date().toISOString().split("T")[0];
+            issueDateInput.value = today;
+        });
+    </script>
+</body>
+</html>

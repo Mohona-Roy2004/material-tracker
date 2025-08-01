@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>NTPC | Dashboard</title>
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f5f7fa;
+            font-family: "Times New Roman", Times, serif;
+        }
+        .navbar-brand {
+            font-weight: bold;
+            font-family: "Times New Roman", Times, serif;
+        }
+        .container {
+            margin-top: 40px;
+        }
+        .card {
+            border-radius: 8px;
+            box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+        }
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            color: #888;
+            font-family: "Times New Roman", Times, serif;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ✅ Fixed Top NTPC Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top">
+    <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center" href="/home">
+            <img src="{{ url_for('static', filename='ntpc_logo.png') }}" alt="NTPC Logo" width="40" height="40" class="d-inline-block align-text-top me-2">
+            <span>NTPC</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse justify-content-between" id="navbarNav">
+            <ul class="navbar-nav">
+                <li class="nav-item"><a class="nav-link" href="/home">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="/display">Display</a></li>
+                <li class="nav-item"><a class="nav-link" href="/report">Report</a></li>
+                <li class="nav-item"><a class="nav-link" href="/analytics">Analytics</a></li>
+                <li class="nav-item"><a class="nav-link" href="/analysis">Analysis</a></li>
+                <li class="nav-item"><a class="nav-link" href="/predict">Predict</a></li>
+                <li class="nav-item"><a class="nav-link" href="/return_compliance">Return Compliance</a></li>
+                <li class="nav-item"><a class="nav-link" href="/forecast">Forecast</a></li>
+                <li class="nav-item"><a class="nav-link" href="/forecast_linear">Forecast Linear</a></li>
+                <li class="nav-item"><a class="nav-link" href="/dashboard">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="/advanced_report">Advanced Report</a></li>
+            </ul>
+
+            <!-- ✅ Preview & Print Buttons -->
+            <div class="d-flex">
+                <a href="{{ request.path }}" class="btn btn-warning me-2 d-flex align-items-center shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                        class="bi bi-eye me-2" viewBox="0 0 16 16">
+                        <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8z" />
+                        <path d="M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" />
+                    </svg>
+                    Preview
+                </a>
+                <button onclick="window.print()" class="btn btn-success d-flex align-items-center shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                        class="bi bi-printer me-2" viewBox="0 0 16 16">
+                        <path d="M2 7a2 2 0 0 0-2 2v3a1 1 0 0 0 1 1h1v2a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-2h1a1 1 0 0 0 1-1V9a2 2 0 0 0-2-2H2zm11 2a1 1 0 0 1 1 1v2h-1v2H3v-2H2v-2a1 1 0 0 1 1-1h10z" />
+                        <path d="M4 1a1 1 0 0 0-1 1v2h10V2a1 1 0 0 0-1-1H4z" />
+                    </svg>
+                    Print
+                </button>
+            </div>
+
+        </div>
+    </div>
+</nav>
+
+<h1></h1>
+<hr>
+
+<!-- ✅ Dashboard Content -->
+<div class="container">
+    <div class="card p-4">
+        <h1 class="mb-4 text-center text-primary">Dashboard</h1>
+        
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <h5>Total Entries:</h5>
+                <p>{{ total_entries }}</p>
+            </div>
+            <div class="col-md-4">
+                <h5>Top Issuer Department:</h5>
+                <p>{{ top_issuer_dept }}</p>
+            </div>
+            <div class="col-md-4">
+                <h5>Average Quantity:</h5>
+                <p>{{ avg_quantity }}</p>
+            </div>
+        </div>
+
+        <h5>Top Materials:</h5>
+        <ul class="list-group mb-4">
+            {% for mat, qty in top_materials.items() %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ mat }}
+                    <span class="badge bg-primary rounded-pill">{{ qty }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+
+        <h5>Monthly Trend:</h5>
+        <img src="data:image/png;base64,{{ trend_img }}" class="img-fluid border rounded">
+    </div>
+</div>
+
+<footer>
+    &copy; 2025 NTPC Limited. All rights reserved.
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

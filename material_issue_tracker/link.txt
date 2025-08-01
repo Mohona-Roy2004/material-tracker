@@ -1,0 +1,29 @@
+http://localhost:5000/
+
+http://localhost:5000/home
+
+http://localhost:5000/display → View/filter data
+
+http://localhost:5000/report → Summary reports
+
+http://127.0.0.1:5000/analysis → Data analysis
+
+http://127.0.0.1:5000/analytics → Data analytics
+
+http://127.0.0.1:5000/predict → predict
+
+http://127.0.0.1:5000/return_compliance
+
+http://127.0.0.1:5000/forecast → Prophet Forecasting
+
+http://127.0.0.1:5000/dashboard → Data Summary Dashboard
+
+http://127.0.0.1:5000/advanced_report → Clustered & Summary Report 
+
+http://127.0.0.1:5000/forecast_linear
+
+
+power shell:-
+cd "C:\Users\MOHONA ROY\OneDrive\Desktop\material_issue_tracker"
+python app.py
+
