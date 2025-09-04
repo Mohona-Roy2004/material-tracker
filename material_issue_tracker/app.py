@@ -13,23 +13,21 @@ from analysis_helpers import get_summary_tables, cluster_departments, get_top_ma
 from forecasting import prepare_forecast_data, generate_forecast
 from datetime import datetime
 from flask import send_file
-matplotlib.use('Agg')  # 👈 Use Anti-Grain Geometry backend (non-GUI)
-
-
+matplotlib.use('Agg')  #Use Anti-Grain Geometry backend (non-GUI)
 
 app = Flask(__name__)
 
 # Excel file for storing form data
 excel_file = 'material_issues.xlsx'
 
-# ✅ Expected Columns
+#Expected Columns
 expected_columns = [
     "Issue Date", "Material Description", "Quantity", "Unit",
     "Issuer Name", "Issuer Department", "Receiver Name", "Receiver Department",
     "Location", "Return Date", "Remarks"
 ]
 
-# ✅ Initialize Excel file if it doesn't exist
+#Initialize Excel file if it doesn't exist
 if not os.path.exists(excel_file):
     df_init = pd.DataFrame(columns=expected_columns)
     df_init.to_excel(excel_file, index=False)
@@ -40,25 +38,25 @@ def index():
 
 @app.route('/submit', methods=['POST'])
 def submit():
-    print("🟡 /submit route was triggered")
+    print("/submit route was triggered")
 
-    # 🔍 Log form data
+    #Log form data
     if not request.form:
-        print("❌ No form data received")
-        return "❌ No form data received. <br><a href='/'>Back to Form</a>"
+        print("No form data received")
+        return "No form data received. <br><a href='/'>Back to Form</a>"
 
     for key in request.form:
-        print(f"🟢 {key}: {request.form[key]}")
+        print(f"{key}: {request.form[key]}")
 
-    # ✅ Validate Quantity
+    #Validate Quantity
     try:
         quantity = float(request.form['quantity'])
         if quantity < 0:
-            return "❌ Quantity cannot be negative. <br><a href='/'>Back to Form</a>"
+            return "Quantity cannot be negative. <br><a href='/'>Back to Form</a>"
     except ValueError:
-        return "❌ Invalid quantity: Please enter a number. <br><a href='/'>Back to Form</a>"
+        return "Invalid quantity: Please enter a number. <br><a href='/'>Back to Form</a>"
 
-    # ✅ Prepare data dict
+    #Prepare data dict
     data = {
         "Issue Date": datetime.now().strftime("%Y-%m-%d"),
         "Material Description": request.form.get('material_description', ''),
@@ -73,9 +71,9 @@ def submit():
         "Remarks": request.form.get('remarks', '')
     }
 
-    print("✅ Form data received:", data)
+    print("Form data received:", data)
 
-    # ✅ Save to Excel
+    #Save to Excel
     if os.path.exists(excel_file):
         df_existing = pd.read_excel(excel_file)
         df_new = pd.DataFrame([data])
@@ -84,8 +82,8 @@ def submit():
         df_combined = pd.DataFrame([data])
 
     df_combined.to_excel(excel_file, index=False)
-    print("✅ Data written to Excel file.")
-    return "✅ Form submitted and saved successfully! <br><a href='/'>Back to Form</a>"
+    print("Data written to Excel file.")
+    return "Form submitted and saved successfully! <br><a href='/'>Back to Form</a>"
 
 
 @app.route('/display', methods=['GET', 'POST'])
@@ -130,21 +128,21 @@ def display():
 def report():
     df = pd.read_excel(excel_file)
 
-    # 🛠️ Normalize column headers to lowercase
+    #Normalize column headers to lowercase
     df.columns = df.columns.astype(str).str.strip().str.lower()
 
-    # ✅ Ensure 'quantity' is numeric and filter out missing values
+    #Ensure 'quantity' is numeric and filter out missing values
     df['quantity'] = pd.to_numeric(df.get('quantity', pd.Series()), errors='coerce')
     df = df.dropna(subset=['quantity'])
 
-    # ✅ Material Summary
+    #Material Summary
     if 'material description' in df.columns:
         material_summary = df.groupby('material description')['quantity'].sum().reset_index()
     else:
         material_summary = pd.DataFrame(columns=['material description', 'quantity'])
     material_summary_html = material_summary.to_html(index=False, border=1, classes='table')
 
-    # ✅ Issuer Department Summary
+    #Issuer Department Summary
     if 'issuer department' in df.columns:
         issuer_department_summary = df['issuer department'].value_counts().reset_index()
         issuer_department_summary.columns = ['Issuer Department', 'Number of Issues']
@@ -152,7 +150,7 @@ def report():
         issuer_department_summary = pd.DataFrame(columns=['Issuer Department', 'Number of Issues'])
     issuer_department_summary_html = issuer_department_summary.to_html(index=False, border=1, classes='table')
 
-    # ✅ Receiver Department Summary
+    #Receiver Department Summary
     if 'receiver department' in df.columns:
         receiver_department_summary = df['receiver department'].value_counts().reset_index()
         receiver_department_summary.columns = ['Receiver Department', 'Number of Issues']
@@ -160,7 +158,7 @@ def report():
         receiver_department_summary = pd.DataFrame(columns=['Receiver Department', 'Number of Issues'])
     receiver_department_summary_html = receiver_department_summary.to_html(index=False, border=1, classes='table')
 
-    # ✅ Max Material Info
+    #Max Material Info
     if not material_summary.empty:
         max_row = material_summary.loc[material_summary['quantity'].idxmax()]
         max_material_info = f"{max_row['material description']} ({max_row['quantity']})"
@@ -208,30 +206,30 @@ def return_compliance():
 def forecast():
     df = pd.read_excel(excel_file)
 
-    # 🧼 Standardize column names
+    #Standardize column names
     df.columns = df.columns.str.strip().str.title()
 
-    # ✅ Validate required columns
+    #Validate required columns
     if 'Issue Date' not in df.columns or 'Quantity' not in df.columns:
-        return "❌ Missing 'Issue Date' or 'Quantity' column in the Excel file."
+        return "Missing 'Issue Date' or 'Quantity' column in the Excel file."
 
-    # 🧼 Clean data types
+    #Clean data types
     df['Issue Date'] = pd.to_datetime(df['Issue Date'], errors='coerce')
     df['Quantity'] = pd.to_numeric(df['Quantity'], errors='coerce')
     df.dropna(subset=['Issue Date', 'Quantity'], inplace=True)
 
-    # ✅ Forecast Preparation
+    #Forecast Preparation
     monthly_df = prepare_forecast_data(df)  # Assumes a monthly sum DataFrame with 'Date' and 'Quantity'
     forecast_df = generate_forecast(monthly_df, periods=3)  # Forecast for next 3 months
 
-    # ✅ HTML Table for forecast
+    #HTML Table for forecast
     forecast_html = forecast_df.to_html(index=False, border=1, classes="table table-bordered table-striped")
 
-    # ✅ Generate monthly trend from actual data
+    #Generate monthly trend from actual data
     trend = df.groupby(df['Issue Date'].dt.to_period("M"))['Quantity'].sum()
     trend.index = trend.index.astype(str)
 
-    # 📊 Plot the trend
+    #Plot the trend
     plt.figure(figsize=(7, 4))
     trend.plot(marker='o', color='#0b5394')
     plt.title('Forecast Trend')
@@ -241,7 +239,7 @@ def forecast():
     plt.xticks(rotation=45)
     plt.tight_layout()
 
-    # 🎨 Convert plot to base64
+    #Convert plot to base64
     buf = io.BytesIO()
     plt.savefig(buf, format='png')
     buf.seek(0)
@@ -356,34 +354,34 @@ def dashboard():
     df = pd.read_excel(excel_file)
     df.columns = df.columns.str.strip().str.title()  # Normalize headers like "Issuer Department"
 
-    # ✅ Check required columns
+    #Check required columns
     if 'Issue Date' not in df.columns or 'Quantity' not in df.columns:
-        return "❌ Error: 'Issue Date' or 'Quantity' column not found in the Excel file."
+        return "Error: 'Issue Date' or 'Quantity' column not found in the Excel file."
 
-    # ✅ Convert types
+    #Convert types
     df['Issue Date'] = pd.to_datetime(df['Issue Date'], errors='coerce')
     df['Quantity'] = pd.to_numeric(df['Quantity'], errors='coerce')
     df = df.dropna(subset=['Issue Date', 'Quantity'])
 
-    # ✅ Total entries
+    #Total entries
     total_entries = len(df)
 
-    # ✅ Top Issuer Department
+    #Top Issuer Department
     if 'Issuer Department' in df.columns and not df['Issuer Department'].dropna().empty:
         top_issuer_dept = df['Issuer Department'].value_counts().idxmax()
     else:
         top_issuer_dept = "N/A"
 
-    # ✅ Average quantity
+    #Average quantity
     avg_quantity = round(df['Quantity'].mean(), 2) if not df['Quantity'].empty else 0
 
-    # ✅ Top materials
+    #Top materials
     if 'Material Description' in df.columns and not df['Material Description'].dropna().empty:
         top_materials = df['Material Description'].value_counts().head(3).to_dict()
     else:
         top_materials = {}
 
-    # ✅ Trend Plot
+    #Trend Plot
     trend = df.groupby(df['Issue Date'].dt.to_period("M"))['Quantity'].sum()
     trend.index = trend.index.astype(str)
 
@@ -400,7 +398,7 @@ def dashboard():
     buf.seek(0)
     trend_img = base64.b64encode(buf.getvalue()).decode()
 
-    # ✅ Return updated template variables
+    #Return updated template variables
     return render_template("dashboard.html",
                            total_entries=total_entries,
                            top_issuer_dept=top_issuer_dept,
@@ -412,34 +410,34 @@ def dashboard():
 def analytics():
     df = pd.read_excel(excel_file)
 
-    # 🔄 Normalize column headers
+    #Normalize column headers
     df.columns = df.columns.str.strip().str.lower()
     print("🔍 Columns in Excel:", df.columns.tolist())  # DEBUG: Show real column names
 
-    # ✅ Defensive check: is 'material description' and 'quantity' present?
+    #Defensive check: is 'material description' and 'quantity' present?
     if 'material description' not in df.columns or 'quantity' not in df.columns:
         return render_template("analytics.html",
                                top_materials_img=None,
                                receiver_dept_pie_img=None,
                                error="Required columns 'Material Description' or 'Quantity' not found in the Excel file.")
 
-    # ✅ Convert quantity to numeric
+    #Convert quantity to numeric
     df['quantity'] = pd.to_numeric(df['quantity'], errors='coerce')
     df = df.dropna(subset=['material description', 'quantity'])
 
-    # ✅ Top materials summary
+    #Top materials summary
     top_materials_df = df.groupby('material description')['quantity'].sum().nlargest(5).reset_index()
     top_materials_df.columns = ['material', 'quantity']
     top_materials = top_materials_df.set_index('material')['quantity'].to_dict()
 
-    # ✅ Receiver Department summary (safe check)
+    #Receiver Department summary (safe check)
     if 'receiver department' in df.columns:
         receiver_dept_summary = df['receiver department'].value_counts().reset_index()
         receiver_dept_summary.columns = ['Receiver Department', 'Count']
     else:
         receiver_dept_summary = pd.DataFrame(columns=['Receiver Department', 'Count'])
 
-    # ✅ Top materials bar plot
+    #Top materials bar plot
     plt.figure(figsize=(6, 4))
     sns.barplot(data=top_materials_df, x='material', y='quantity', hue='material', palette="Blues_d", legend=False)
     plt.title('Top 5 Materials')
@@ -451,7 +449,7 @@ def analytics():
     top_materials_img = base64.b64encode(buf1.getvalue()).decode()
     plt.close()
 
-    # ✅ Receiver Department pie chart
+    #Receiver Department pie chart
     plt.figure(figsize=(6, 6))
     if not receiver_dept_summary.empty:
         receiver_dept_summary.set_index('Receiver Department').plot.pie(
@@ -477,26 +475,26 @@ def analytics():
 def analysis():
     df = pd.read_excel(excel_file)
 
-    # ✅ Clean 'Issue Date' and 'Quantity' columns
+    #Clean 'Issue Date' and 'Quantity' columns
     df['Issue Date'] = pd.to_datetime(df['Issue Date'], errors='coerce')
     df['Quantity'] = pd.to_numeric(df['Quantity'], errors='coerce')
     df = df.dropna(subset=['Issue Date', 'Quantity'])
 
     total_entries = len(df)
 
-    # ✅ Top 3 Materials
+    #Top 3 Materials
     top_materials = df['Material Description'].value_counts().head(3).to_dict()
 
-    # ✅ Use Receiver Department instead of old Department column
+    #Use Receiver Department instead of old Department column
     if 'Receiver Department' in df.columns and not df['Receiver Department'].dropna().empty:
         top_dept = df['Receiver Department'].value_counts().idxmax()
     else:
         top_dept = "No receiver department data"
 
-    # ✅ Average Quantity
+    #Average Quantity
     avg_quantity = round(df['Quantity'].mean(), 2) if not df.empty else 0
 
-    # ✅ Monthly Trend Plot
+    #Monthly Trend Plot
     trend = df.groupby(df['Issue Date'].dt.to_period("M"))['Quantity'].sum()
     trend.index = trend.index.astype(str)
 
@@ -526,33 +524,33 @@ def analysis():
 def predict():
     df = pd.read_excel(excel_file)
 
-    # ✅ Clean column names
+    #Clean column names
     df.columns = df.columns.str.strip().str.title()
 
-    # ✅ Ensure required columns exist
+    #Ensure required columns exist
     if 'Issue Date' not in df.columns or 'Quantity' not in df.columns:
-        return "❌ 'Issue Date' or 'Quantity' column not found in Excel file."
+        return "'Issue Date' or 'Quantity' column not found in Excel file."
 
-    # ✅ Clean data
+    #Clean data
     df['Issue Date'] = pd.to_datetime(df['Issue Date'], errors='coerce')
     df['Quantity'] = pd.to_numeric(df['Quantity'], errors='coerce')
     df = df.dropna(subset=['Issue Date', 'Quantity'])
 
-    # ✅ Forecasting
+    #Forecasting
     monthly_df = prepare_forecast_data(df)
     forecast_df = generate_forecast(monthly_df, periods=1)
 
-    # ✅ Prevent IndexError on empty forecast
+    #Prevent IndexError on empty forecast
     if forecast_df.empty or 'Predicted Quantity' not in forecast_df.columns:
-        prediction = "⚠️ Forecast not available"
+        prediction = "Forecast not available"
     else:
         prediction = round(forecast_df['Predicted Quantity'].iloc[0], 2)
 
-    # ✅ Monthly trend for plotting
+    #Monthly trend for plotting
     trend = df.groupby(df['Issue Date'].dt.to_period("M"))['Quantity'].sum()
     trend.index = trend.index.astype(str)
 
-    # ✅ Plot trend
+    #Plot trend
     plt.figure(figsize=(7, 4))
     trend.plot(marker='o')
     plt.title('Next Month Prediction Trend')
@@ -596,7 +594,7 @@ def test_insert():
     # Save updated file
     df.to_excel(excel_file, index=False)
 
-    return "✅ Test data inserted with updated structure"
+    return "Test data inserted with updated structure"
 
 @app.route('/upload', methods=['GET'])
 def upload_page():
@@ -608,7 +606,7 @@ def upload_excel():
     file = request.files.get('excel_file')
 
     if not file:
-        return "❌ No file selected"
+        return "No file selected"
 
     try:
         # Read uploaded file into DataFrame
@@ -620,9 +618,9 @@ def upload_excel():
         # Save to your main Excel file
         df.to_excel(excel_file, index=False)
 
-        return "✅ Excel uploaded successfully! <br><a href='/display'>View Data</a>"
+        return "Excel uploaded successfully! <br><a href='/display'>View Data</a>"
     except Exception as e:
-        return f"❌ Upload failed: {e}"
+        return f"Upload failed: {e}"
 
 
 @app.route('/home')
@@ -635,11 +633,11 @@ def download_excel():
 
 @app.route('/ping')
 def ping():
-    return "✅ Flask is running and responsive"
+    return "Flask is running and responsive"
 
 
     # Start Flask app
     app.run(host='0.0.0.0', port=5000, debug=True)
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)       
+    app.run(host='0.0.0.0', port=5000, debug=True)             
